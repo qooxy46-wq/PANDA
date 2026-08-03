@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>好课够 - 墨影语境 v13 (多词汇分组管理版)</title>
+    <style>
+        :root {
+            --bg: #FFFFFF;
+            --fg: #000000;
+            --border: 2px solid #000000;
+            --font-en: "Arial Next", Arial, "Helvetica Neue", sans-serif;
+            --font-zh: "Microsoft YaHei", "微软雅黑", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: var(--font-zh);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .view {
+            width: 100%;
+            max-width: 860px;
+            display: none;
+        }
+        .view.active {
+            display: block;
+        }
+
+        /* ----- 1. 登录屏 ----- */
+        #login-view {
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .art-logo-container {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .art-char {
+            font-family: var(--font-zh);
+            font-size: 56px;
+            font-weight: 900;
+            width: 88px;
+            height: 88px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid #000000;
+            background: #000000;
+            color: #FFFFFF;
+            box-shadow: 6px 6px 0px #000000;
+            letter-spacing: -2px;
+        }
+        .art-char.inverted {
+            background: #FFFFFF;
+            color: #000000;
+            transform: translateY(-6px);
+        }
+
+        .art-subtitle {
+            font-family: var(--font-en);
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            margin-top: 18px;
+            margin-bottom: 50px;
+            color: #444;
+        }
+
+        .login-label {
+            font-family: var(--font-en);
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .login-input {
+            width: 300px;
+            background: transparent;
+            border: var(--border);
+            color: var(--fg);
+            font-family: var(--font-en);
+            font-size: 20px;
+            font-weight: bold;
+            padding: 14px 20px;
+            text-align: center;
+            outline: none;
+            text-transform: uppercase;
+        }
+        .login-input:focus {
+            background: var(--fg);
+            color: var(--bg);
+        }
+
+        .login-tip {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #777;
+        }
+
+        /* ----- 2. 主训练屏 ----- */
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            gap: 10px;
+        }
+
+        .user-id {
+            font-family: var(--font-en);
+            font-weight: 900;
+            font-size: 18px;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .density-bar {
+            font-family: var(--font-en);
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* v13 词汇分组控制触发标 */
+        .deck-selector-btn {
+            background: #000;
+            color: #FFF;
+            border: 2px solid #000;
+            height: 32px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-family: var(--font-zh);
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        .deck-selector-btn:hover {
+            background: #333;
+        }
+
+        .tool-icon-btn {
+            background: transparent;
+            border: 2px solid #000;
+            height: 32px;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-family: var(--font-zh);
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        .tool-icon-btn:hover {
+            background: #000;
+            color: #FFF;
+        }
+        .tool-icon-btn svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            fill: none;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: none;
+            font-family: var(--font-zh);
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: underline;
+            white-space: nowrap;
+        }
+
+        /* 错词强化返工专属提示标 */
+        .remediation-banner {
+            display: none;
+            background: #000;
+            color: #FFF;
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 8px;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+        .remediation-banner.active {
+            display: block;
+        }
+
+        /* 漏斗进度条 */
+        .stage-funnel-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding: 12px 20px;
+            background: #FAFAFA;
+            border: 1px solid #E0E0E0;
+        }
+
+        .funnel-step {
+            font-family: var(--font-en);
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #AAAAAA;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 4px 8px;
+        }
+        .funnel-step:hover {
+            color: #000000;
+            background: #EEEEEE;
+        }
+        .funnel-step.active {
+            color: #000000;
+            font-weight: 900;
+        }
+        .funnel-step.completed {
+            color: #000000;
+            text-decoration: line-through;
+        }
+
+        .funnel-dot {
+            width: 10px;
+            height: 10px;
+            border: 2px solid #000000;
+            background: #FFFFFF;
+            display: inline-block;
+        }
+        .funnel-step.active .funnel-dot {
+            background: #000000;
+        }
+
+        .funnel-line {
+            flex: 1;
+            height: 2px;
+            background: #E0E0E0;
+            margin: 0 12px;
+        }
+
+        /* 核心靶心区 */
+        .anchor-box {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 20px;
+            margin-bottom: 26px;
+            padding: 16px 0;
+            border-top: 1px solid #DDD;
+            border-bottom: 1px solid #DDD;
+        }
+
+        .target-en {
+            font-family: var(--font-en);
+            font-size: 38px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .target-zh {
+            font-family: var(--font-zh);
+            font-size: 20px;
+            font-weight: bold;
+            background: var(--fg);
+            color: var(--bg);
+            padding: 6px 14px;
+        }
+
+        /* 矩阵切片容器 */
+        .matrix-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            gap: 16px 20px;
+            min-height: 80px;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+
+        .slice-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .word-block-en {
+            font-family: var(--font-en);
+            font-size: 24px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.1s ease;
+        }
+        .word-block-en:hover {
+            border: 1px solid #000;
+        }
+        .word-block-en.speaking {
+            background: var(--fg);
+            color: var(--bg);
+            transform: scale(1.05);
+        }
+
+        .word-block-en.is-target {
+            background: var(--fg);
+            color: var(--bg);
+            font-weight: 900;
+            letter-spacing: 0.5px;
+        }
+
+        .word-block-en.masked {
+            background: #000000;
+            color: #000000;
+            letter-spacing: -2px;
+            border: 1px solid #000;
+        }
+
+        .word-block-zh {
+            font-family: var(--font-zh);
+            font-size: 15px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        /* 翻译展示条 */
+        .sentence-translation-box {
+            width: 100%;
+            background: #F8F8F8;
+            border: 1px solid #E0E0E0;
+            border-left: 6px solid #000000;
+            padding: 16px 20px;
+            margin-bottom: 30px;
+            font-family: var(--font-zh);
+            font-size: 17px;
+            line-height: 1.6;
+            color: #222;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+        .zh-label {
+            font-family: var(--font-en);
+            font-size: 12px;
+            font-weight: 900;
+            background: #000;
+            color: #FFF;
+            padding: 3px 8px;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+        .bracket-highlight {
+            font-weight: 900;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            color: #000;
+        }
+
+        /* STAGE 3 */
+        #stage3-panel {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 270px;
+            border: var(--border);
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            background: #FAFAFA;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .s3-caption {
+            font-family: var(--font-en);
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        .s3-word {
+            font-family: var(--font-en);
+            font-size: 56px;
+            font-weight: 900;
+            margin-bottom: 40px;
+            cursor: pointer;
+            border-bottom: 4px solid #000;
+            padding-bottom: 4px;
+        }
+
+        .s3-actions {
+            display: flex;
+            gap: 24px;
+        }
+
+        .s3-btn {
+            padding: 14px 44px;
+            font-family: var(--font-en);
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            border: 2px solid #000;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .s3-btn-no {
+            background: var(--bg);
+            color: var(--fg);
+        }
+        .s3-btn-no:hover {
+            background: #EEE;
+        }
+        .s3-btn-yes {
+            background: var(--fg);
+            color: var(--bg);
+        }
+        .s3-btn-yes:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 0 #000;
+        }
+
+        /* ----- 五词突围舱 ----- */
+        #chunk-review-view {
+            width: 100%;
+            max-width: 840px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        #chunk-review-view.active {
+            display: block;
+        }
+
+        .chunk-header {
+            border: 4px solid #000;
+            background: #000;
+            color: #FFF;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 24px;
+            box-shadow: 8px 8px 0px #000;
+            transition: background 0.2s;
+        }
+        .chunk-header.error-flash {
+            background: #E50000 !important;
+            border-color: #E50000 !important;
+            box-shadow: 8px 8px 0px #880000 !important;
+        }
+
+        .chunk-title {
+            font-family: var(--font-en);
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            margin-bottom: 6px;
+        }
+        .chunk-sub {
+            font-family: var(--font-zh);
+            font-size: 14px;
+            font-weight: bold;
+            color: #DDD;
+        }
+
+        .chunk-match-board {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chunk-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .match-btn {
+            border: 2px solid #000;
+            background: #FFF;
+            color: #000;
+            padding: 16px 20px;
+            font-size: 18px;
+            font-weight: 900;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 60px;
+        }
+        .match-btn:hover {
+            background: #EEE;
+        }
+        .match-btn.selected {
+            background: #000;
+            color: #FFF;
+            transform: scale(1.03);
+        }
+        .match-btn.locked {
+            background: #000;
+            color: #FFF;
+            border-color: #000;
+            opacity: 0.85;
+            cursor: default;
+            text-decoration: line-through;
+        }
+        .match-btn.error-red {
+            background: #E50000 !important;
+            color: #FFF !important;
+            border-color: #E50000 !important;
+        }
+
+        .shake-effect {
+            animation: errorShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* ----- 群猫点赞阵列 ----- */
+        #cats-party-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.96);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.2s ease;
+            cursor: pointer;
+        }
+
+        .party-box {
+            border: 5px solid #000000;
+            padding: 36px 40px;
+            background: #FFFFFF;
+            text-align: center;
+            box-shadow: 16px 16px 0px #000000;
+            max-width: 660px;
+            width: 90%;
+            animation: partyPop 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        .cats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .cat-item-svg {
+            width: 100%;
+            max-width: 130px;
+            height: auto;
+            margin: 0 auto;
+            animation: bounceCat 0.8s infinite alternate ease-in-out;
+        }
+        .cats-grid div:nth-child(2) .cat-item-svg { animation-delay: 0.2s; }
+        .cats-grid div:nth-child(3) .cat-item-svg { animation-delay: 0.4s; }
+        .cats-grid div:nth-child(4) .cat-item-svg { animation-delay: 0.1s; }
+        .cats-grid div:nth-child(5) .cat-item-svg { animation-delay: 0.3s; }
+        .cats-grid div:nth-child(6) .cat-item-svg { animation-delay: 0.5s; }
+
+        .party-title {
+            font-family: var(--font-en);
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: #000;
+            color: #FFF;
+            padding: 8px 16px;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .party-subtitle {
+            font-family: var(--font-zh);
+            font-size: 18px;
+            font-weight: 900;
+            color: #222;
+            margin-top: 10px;
+        }
+
+        .party-timer-tip {
+            font-family: var(--font-en);
+            font-size: 12px;
+            color: #777;
+            margin-top: 20px;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        /* ----- 常模态弹窗 ----- */
+        #import-modal, #search-modal, #cat-modal, #deck-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.15s ease;
+        }
+
+        .modal-box {
+            border: 4px solid #000000;
+            width: 92%;
+            max-width: 680px;
+            background: #FFFFFF;
+            box-shadow: 10px 10px 0px #000000;
+            display: flex;
+            flex-direction: column;
+            max-height: 85vh;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #000;
+            padding: 12px 20px;
+            background: #000;
+            color: #FFF;
+        }
+        .modal-title {
+            font-family: var(--font-zh);
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+        .modal-close-x {
+            background: transparent;
+            border: none;
+            color: #FFF;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .import-body, .deck-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* 组名输入文本框 */
+        .group-name-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #000;
+            font-family: var(--font-zh);
+            font-size: 16px;
+            font-weight: bold;
+            outline: none;
+        }
+
+        .import-textarea {
+            width: 100%;
+            height: 200px;
+            border: 2px solid #000;
+            padding: 12px;
+            font-family: var(--font-zh);
+            font-size: 13px;
+            line-height: 1.6;
+            outline: none;
+            resize: none;
+            white-space: pre;
+        }
+        .import-textarea:focus {
+            background: #FAFAFA;
+        }
+
+        .import-instructions {
+            font-size: 13px;
+            color: #444;
+            line-height: 1.5;
+            border-left: 4px solid #000;
+            padding-left: 10px;
+            background: #F7F7F7;
+            padding: 10px;
+        }
+
+        .import-btn {
+            background: #000;
+            color: #FFF;
+            border: 2px solid #000;
+            padding: 14px;
+            font-family: var(--font-zh);
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .import-btn:hover {
+            background: #333;
+        }
+
+        /* 卡组管理样式 */
+        .deck-list {
+            max-height: 40vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .deck-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #000;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: var(--font-zh);
+            font-weight: bold;
+        }
+        .deck-item:hover {
+            background: #EEE;
+        }
+        .deck-item.active {
+            background: #000;
+            color: #FFF;
+        }
+        .deck-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .deck-del-btn {
+            background: transparent;
+            border: 1px solid #999;
+            color: #999;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .deck-del-btn:hover {
+            border-color: #000;
+            color: #000;
+        }
+
+        .reset-progress-btn {
+            background: transparent;
+            border: 2px dashed #000;
+            color: #000;
+            padding: 10px;
+            font-family: var(--font-zh);
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.15s;
+        }
+        .reset-progress-btn:hover {
+            background: #000;
+            color: #FFF;
+        }
+
+        .search-input-area {
+            padding: 16px 20px;
+            border-bottom: 2px solid #000;
+        }
+        .search-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #000;
+            font-family: var(--font-en);
+            font-size: 18px;
+            font-weight: bold;
+            outline: none;
+        }
+        .search-results-list {
+            overflow-y: auto;
+            flex: 1;
+            padding: 10px 0;
+            max-height: 50vh;
+        }
+        .search-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid #EAEAEA;
+            cursor: pointer;
+        }
+        .search-item:hover {
+            background: #000;
+            color: #FFF;
+        }
+        .search-item-en {
+            font-family: var(--font-en);
+            font-size: 18px;
+            font-weight: 900;
+        }
+        .search-item-zh {
+            font-family: var(--font-zh);
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .cat-box {
+            border: 4px solid #000000;
+            padding: 30px 40px;
+            background: #FFFFFF;
+            text-align: center;
+            box-shadow: 12px 12px 0px #000000;
+            max-width: 440px;
+        }
+
+        .cat-svg-container {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 16px auto;
+        }
+
+        .cat-title {
+            font-family: var(--font-en);
+            font-size: 26px;
+            font-weight: 900;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .cat-subtitle {
+            font-family: var(--font-zh);
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 24px;
+        }
+
+        .cat-close-btn {
+            background: var(--fg);
+            color: var(--bg);
+            border: none;
+            padding: 14px 32px;
+            font-family: var(--font-en);
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        /* 底部条 */
+        .footer-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: var(--border);
+            padding-top: 20px;
+        }
+
+        .arrow-btn {
+            background: var(--bg);
+            color: var(--fg);
+            border: var(--border);
+            width: 52px;
+            height: 52px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-en);
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .arrow-btn:hover {
+            background: var(--fg);
+            color: var(--bg);
+        }
+
+        .speak-btn {
+            background: var(--fg);
+            color: var(--bg);
+            border: var(--border);
+            padding: 14px 36px;
+            font-family: var(--font-zh);
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.15s;
+        }
+        .speak-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 0 #000;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounceCat {
+            from { transform: translateY(0px); }
+            to { transform: translateY(-8px); }
+        }
+        @keyframes partyPop {
+            from { opacity: 0; transform: scale(0.88); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes errorShake {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            15%, 45%, 75% { transform: translate3d(-10px, 0, 0); }
+            30%, 60%, 90% { transform: translate3d(10px, 0, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. 登录屏 -->
+    <div id="login-view" class="view active">
+        <div class="art-logo-container">
+            <div class="art-char">好</div>
+            <div class="art-char inverted">课</div>
+            <div class="art-char">够</div>
+        </div>
+        <div class="art-subtitle">[ H A O K E G O U · L E A R N I N G ]</div>
+        <label class="login-label">ENTER IDENTITY / 输入姓名启动</label>
+        <input type="text" id="username-input" class="login-input" placeholder="NAME / ID" autocomplete="off" autofocus>
+        <div class="login-tip">* 敲击回车键 (Enter) 启动系统</div>
+    </div>
+
+    <!-- 2. 主训练屏 -->
+    <div id="app-view" class="view">
+        <header class="header-bar">
+            <div class="user-id" id="display-user">USER_ID</div>
+            <div class="header-right">
+                <div class="density-bar" id="display-progress">PROGRESS: [░░░░░░░░░░] 0%</div>
+                
+                <!-- v13 词汇分组控制菜单标 -->
+                <button class="deck-selector-btn" id="deck-selector-btn" onclick="openDeckModal()" title="切换或管理词汇分组卡组">
+                    词汇组: 加载中 ▼
+                </button>
+
+                <button class="tool-icon-btn" onclick="openImportModal()" title="新建词汇分组 / 批量导入">
+                    + 导入词组
+                </button>
+                <button class="tool-icon-btn" onclick="openSearchModal()" title="全词库检索 [ESC]">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="16" y1="16" x2="21" y2="21"></line>
+                    </svg>
+                </button>
+                <button class="logout-btn" onclick="logout()">退出账户</button>
+            </div>
+        </header>
+
+        <div id="remediation-banner" class="remediation-banner">
+            ⚡ [错词紧急强化中：完成该单字 STAGE 03 后将自动送回五词突围舱继续测试] ⚡
+        </div>
+
+        <div class="stage-funnel-bar">
+            <div class="funnel-step" id="step-1" onclick="setStage(1)" title="点击回到全显语境">
+                <span class="funnel-dot"></span> STAGE 01: CONTEXT
+            </div>
+            <div class="funnel-line"></div>
+            <div class="funnel-step" id="step-2" onclick="setStage(2)" title="点击切换至盲盒模式">
+                <span class="funnel-dot"></span> STAGE 02: MASKED
+            </div>
+            <div class="funnel-line"></div>
+            <div class="funnel-step" id="step-3" onclick="setStage(3)" title="点击进行纯英检验">
+                <span class="funnel-dot"></span> STAGE 03: ISOLATED
+            </div>
+        </div>
+
+        <div id="context-panel">
+            <section class="anchor-box" id="anchor-box">
+                <div class="target-en" id="target-en-display">(desert)</div>
+                <div class="target-zh" id="target-zh-display">(沙漠)</div>
+            </section>
+            
+            <section class="matrix-container" id="matrix-container"></section>
+
+            <section class="sentence-translation-box" id="sentence-translation-box">
+                <span class="zh-label">TRANSLATION</span>
+                <span id="full-zh-content">很少有植物在干旱的 <strong class="bracket-highlight">(沙漠)</strong> 里生长。</span>
+            </section>
+        </div>
+
+        <section id="stage3-panel">
+            <div class="s3-caption">FINAL RETRIEVAL TEST</div>
+            <div class="s3-word" id="s3-target-word" onclick="speakCurrentTarget()">desert</div>
+            <div class="s3-actions">
+                <button class="s3-btn s3-btn-no" onclick="handleRecall(false)">NO</button>
+                <button class="s3-btn s3-btn-yes" onclick="handleRecall(true)">YES</button>
+            </div>
+        </section>
+
+        <footer class="footer-bar">
+            <button class="arrow-btn" onclick="stepBackward()" title="后退 [Left Arrow]">◄</button>
+            <button class="speak-btn" onclick="speakCurrentTargetAndSentence()">█ 朗读发音 [SPACE]</button>
+            <button class="arrow-btn" onclick="stepForward()" title="前进 [Right Arrow]">►</button>
+        </footer>
+    </div>
+
+    <!-- 3. 五词突围舱 -->
+    <div id="chunk-review-view" class="view">
+        <div class="chunk-header" id="chunk-header">
+            <div class="chunk-title">CHECKPOINT: 5-WORD SPRINT / 五词瞬时突围舱</div>
+            <div class="chunk-sub">遵循米勒法则：点击英文发音后选择准确中文意涵（连对才可推移长时掌握进度）！</div>
+        </div>
+        <div class="chunk-match-board">
+            <div class="chunk-col" id="col-en"></div>
+            <div class="chunk-col" id="col-zh"></div>
+        </div>
+    </div>
+
+    <!-- 4. 群猫狂赞·自动跃迁层 -->
+    <div id="cats-party-modal" onclick="skipPartyAndAdvance()">
+        <div class="party-box">
+            <div class="party-title">★ CATS PARTY APPROVE! ★</div>
+            <div class="party-subtitle">五词组块全数击穿！已通过测试，掌握度长久增长！</div>
+            <div class="cats-grid">
+                <div>
+                    <svg class="cat-item-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="45,70 35,25 75,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <polygon points="155,70 165,25 125,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <ellipse cx="100" cy="95" rx="60" ry="50" fill="#FFFFFF" stroke="#000000" stroke-width="6"/>
+                        <path d="M70 85 Q80 75 90 85 M110 85 Q120 75 130 85" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
+                        <polygon points="97,95 103,95 100,99" fill="#000000"/>
+                        <path d="M100 99 Q93 108 85 103 M100 99 Q107 108 115 103" fill="none" stroke="#000000" stroke-width="4"/>
+                        <path d="M135 135 L135 110 Q135 100 145 105 L155 120 L165 120 C175 120 180 130 175 140 L165 160 C160 168 150 170 145 170 L125 170 C115 170 115 155 125 155 Z" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <svg class="cat-item-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="45,70 35,25 75,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <polygon points="155,70 165,25 125,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <ellipse cx="100" cy="95" rx="60" ry="50" fill="#FFFFFF" stroke="#000000" stroke-width="6"/>
+                        <path d="M70 85 Q80 75 90 85 M110 85 Q120 75 130 85" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
+                        <polygon points="97,95 103,95 100,99" fill="#000000"/>
+                        <path d="M100 99 Q93 108 85 103 M100 99 Q107 108 115 103" fill="none" stroke="#000000" stroke-width="4"/>
+                        <path d="M135 135 L135 110 Q135 100 145 105 L155 120 L165 120 C175 120 180 130 175 140 L165 160 C160 168 150 170 145 170 L125 170 C115 170 115 155 125 155 Z" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <svg class="cat-item-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="45,70 35,25 75,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <polygon points="155,70 165,25 125,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <ellipse cx="100" cy="95" rx="60" ry="50" fill="#FFFFFF" stroke="#000000" stroke-width="6"/>
+                        <path d="M70 85 Q80 75 90 85 M110 85 Q120 75 130 85" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
+                        <polygon points="97,95 103,95 100,99" fill="#000000"/>
+                        <path d="M100 99 Q93 108 85 103 M100 99 Q107 108 115 103" fill="none" stroke="#000000" stroke-width="4"/>
+                        <path d="M135 135 L135 110 Q135 100 145 105 L155 120 L165 120 C175 120 180 130 175 140 L165 160 C160 168 150 170 145 170 L125 170 C115 170 115 155 125 155 Z" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <svg class="cat-item-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="45,70 35,25 75,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <polygon points="155,70 165,25 125,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <ellipse cx="100" cy="95" rx="60" ry="50" fill="#FFFFFF" stroke="#000000" stroke-width="6"/>
+                        <path d="M70 85 Q80 75 90 85 M110 85 Q120 75 130 85" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
+                        <polygon points="97,95 103,95 100,99" fill="#000000"/>
+                        <path d="M100 99 Q93 108 85 103 M100 99 Q107 108 115 103" fill="none" stroke="#000000" stroke-width="4"/>
+                        <path d="M135 135 L135 110 Q135 100 145 105 L155 120 L165 120 C175 120 180 130 175 140 L165 160 C160 168 150 170 145 170 L125 170 C115 170 115 155 125 155 Z" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <svg class="cat-item-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="45,70 35,25 75,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <polygon points="155,70 165,25 125,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <ellipse cx="100" cy="95" rx="60" ry="50" fill="#FFFFFF" stroke="#000000" stroke-width="6"/>
+                        <path d="M70 85 Q80 75 90 85 M110 85 Q120 75 130 85" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
+                        <polygon points="97,95 103,95 100,99" fill="#000000"/>
+                        <path d="M100 99 Q93 108 85 103 M100 99 Q107 108 115 103" fill="none" stroke="#000000" stroke-width="4"/>
+                        <path d="M135 135 L135 110 Q135 100 145 105 L155 120 L165 120 C175 120 180 130 175 140 L165 160 C160 168 150 170 145 170 L125 170 C115 170 115 155 125 155 Z" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <svg class="cat-item-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="45,70 35,25 75,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <polygon points="155,70 165,25 125,55" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                        <ellipse cx="100" cy="95" rx="60" ry="50" fill="#FFFFFF" stroke="#000000" stroke-width="6"/>
+                        <path d="M70 85 Q80 75 90 85 M110 85 Q120 75 130 85" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round"/>
+                        <polygon points="97,95 103,95 100,99" fill="#000000"/>
+                        <path d="M100 99 Q93 108 85 103 M100 99 Q107 108 115 103" fill="none" stroke="#000000" stroke-width="4"/>
+                        <path d="M135 135 L135 110 Q135 100 145 105 L155 120 L165 120 C175 120 180 130 175 140 L165 160 C160 168 150 170 145 170 L125 170 C115 170 115 155 125 155 Z" fill="#FFFFFF" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="party-timer-tip">● 2.5 秒后自动推进至下一单字 (或点击/敲 ENTER 立即推进) ►</div>
+        </div>
+    </div>
+
+    <!-- ================= v13 新增：词汇分组（卡组）切换与管理弹窗 ================= -->
+    <div id="deck-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">词汇分组卡组切换与管理 (VOCABULARY DECKS)</div>
+                <button class="modal-close-x" onclick="closeDeckModal()">✕</button>
+            </div>
+            <div class="deck-body">
+                <div style="font-size: 13px; color: #555;">
+                    请点击下方列表挑选你想温习的词汇分组，系统将为不同组别独立保存进阶掌握状态。
+                </div>
+                <div class="deck-list" id="deck-list-container">
+                    <!-- 动态渲染当前已有的卡组 -->
+                </div>
+                <button class="reset-progress-btn" onclick="resetCurrentDeckProgress()">
+                    [一键重置当前账户在本组的已掌握进度 (适合课堂新学期演示)]
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导入新建卡组弹窗 -->
+    <div id="import-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">新建词汇分组 / EXCEL 4列表格自助导入</div>
+                <button class="modal-close-x" onclick="closeImportModal()">✕</button>
+            </div>
+            <div class="import-body">
+                <div style="display:flex; flex-direction:column; gap:4px;">
+                    <label style="font-size:13px; font-weight:bold;">为即将导入的词汇分组命名 (如：688核心基础词)：</label>
+                    <input type="text" id="group-name-input" class="group-name-input" placeholder="例如：高考必修 688 核心词组">
+                </div>
+                <div class="import-instructions">
+                    <b>导入指引：</b> 请在你的 Excel 表格中按顺排好 4 列：<br>
+                    <code>第1列:英文单词</code> | <code>第2列:中文含义</code> | <code>第3列:英文句子</code> | <code>第4列:中文句子</code><br>
+                    全选按 Ctrl+C 复制，<b>按 Ctrl+V 粘贴到文本框中</b>，点击新建组保存即可！
+                </div>
+                <textarea id="import-textarea" class="import-textarea" placeholder="在此处按 Ctrl+V 粘贴你的 Excel 4列表格内容..."></textarea>
+                <button class="import-btn" onclick="processImportData()">立即建立独立词汇组并保存 [ENTER]</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 搜索弹窗 -->
+    <div id="search-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">VOCABULARY DATABASE SEARCH</div>
+                <button class="modal-close-x" onclick="closeSearchModal()">✕</button>
+            </div>
+            <div class="search-input-area">
+                <input type="text" id="vocab-search-input" class="search-input" placeholder="输入英文或中文释义查询（搜索当前卡组）..." autocomplete="off">
+            </div>
+            <div class="search-results-list" id="search-results-list"></div>
+        </div>
+    </div>
+
+    <!-- 单关卡猫咪赞 -->
+    <div id="cat-modal">
+        <div class="cat-box">
+            <div class="cat-svg-container">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="45,70 35,25 75,55" fill="#FFFFFF" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+                    <polygon points="155,70 165,25 125,55" fill="#FFFFFF" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+                    <polygon points="46,60 40,38 65,54" fill="#000000"/>
+                    <polygon points="154,60 160,38 135,54" fill="#000000"/>
+                    <ellipse cx="100" cy="95" rx="60" ry="50" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>
+                    <path d="M70 85 Q80 75 90 85 M110 85 Q120 75 130 85" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round"/>
+                    <polygon points="97,95 103,95 100,99" fill="#000000"/>
+                    <path d="M100 99 Q93 108 85 103 M100 99 Q107 108 115 103" fill="none" stroke="#000000" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="30" y1="90" x2="55" y2="95" stroke="#000000" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="28" y1="102" x2="55" y2="102" stroke="#000000" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="170" y1="90" x2="145" y2="95" stroke="#000000" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="172" y1="102" x2="145" y2="102" stroke="#000000" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M60 138 C60 175 140 175 140 138" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>
+                    <path d="M135 135 L135 110 Q135 100 145 105 L155 120 L165 120 C175 120 180 130 175 140 L165 160 C160 168 150 170 145 170 L125 170 C115 170 115 155 125 155 Z" 
+                          fill="#FFFFFF" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+                    <circle cx="145" cy="140" r="5" fill="#000000"/>
+                    <circle cx="135" cy="130" r="2.5" fill="#000000"/>
+                    <circle cx="145" cy="125" r="2.5" fill="#000000"/>
+                    <circle cx="155" cy="130" r="2.5" fill="#000000"/>
+                </svg>
+            </div>
+            <div class="cat-title">CAT APPROVES!</div>
+            <div class="cat-subtitle" id="cat-meaning-confirm">中文意涵：(沙漠)</div>
+            <button class="cat-close-btn" onclick="closeCat()">棒极了！下一个单词 [ENTER] ►</button>
+        </div>
+    </div>
+
+    <!-- ================= 核心脚本 ================= -->
+    <script>
+        // v13 底层多组矩阵系统配置
+        const DEFAULT_DECKS = [
+            {
+                id: "deck_default_5",
+                name: "新手体验组 (6词精华)",
+                words: [
+                    { id: 1, target_word: "desert", target_meaning: "沙漠", zh_sentence: "很少有植物在干旱的(沙漠)里生长。", tokens: [ {en:"Few",zh:""}, {en:"plants",zh:""}, {en:"grow",zh:""}, {en:"in",zh:""}, {en:"the",zh:""}, {en:"dry",zh:""}, {en:"desert.",zh:"沙漠",isTarget:true} ]},
+                    { id: 2, target_word: "personal", target_meaning: "个人的", zh_sentence: "这是我的(个人的)看法。", tokens: [ {en:"This",zh:""}, {en:"is",zh:""}, {en:"my",zh:""}, {en:"personal",zh:"个人的",isTarget:true}, {en:"opinion.",zh:""} ]},
+                    { id: 3, target_word: "frequent", target_meaning: "频繁的", zh_sentence: "他是这里的(频繁的)访客。", tokens: [ {en:"He",zh:""}, {en:"is",zh:""}, {en:"a",zh:""}, {en:"frequent",zh:"频繁的",isTarget:true}, {en:"visitor",zh:""}, {en:"here.",zh:""} ]},
+                    { id: 4, target_word: "essential", target_meaning: "必不可少的", zh_sentence: "水对于生命是(必不可少的)。", tokens: [ {en:"Water",zh:""}, {en:"is",zh:""}, {en:"essential",zh:"必不可少的",isTarget:true}, {en:"for",zh:""}, {en:"all",zh:""}, {en:"life.",zh:""} ]},
+                    { id: 5, target_word: "gradual", target_meaning: "逐渐的", zh_sentence: "这是一个(逐渐的)改善过程。", tokens: [ {en:"It",zh:""}, {en:"is",zh:""}, {en:"a",zh:""}, {en:"gradual",zh:"逐渐的",isTarget:true}, {en:"improvement.",zh:""} ]},
+                    { id: 6, target_word: "accurate", target_meaning: "精准的", zh_sentence: "我们需要(精准的)数据进行分析。", tokens: [ {en:"We",zh:""}, {en:"need",zh:""}, {en:"accurate",zh:"精准的",isTarget:true}, {en:"data",zh:""}, {en:"for",zh:""}, {en:"analysis.",zh:""} ]}
+                ]
+            }
+        ];
+
+        let GROUPS_DATABASE = [];
+        let currentGroupId = "deck_default_5";
+        let VOCAB_DATABASE = [];
+
+        let currentUser = "";
+        let currentIndex = 0;
+        let currentStage = 1;
+
+        let selectedEnItem = null;
+        let matchedCount = 0;
+        let partyTimer = null;
+        
+        let isRemediationMode = false;
+        let resumeIndexAfterRemediation = 0;
+        let userMasteredCount = 0;
+
+        // 初始化多组式数据库
+        function initDatabase() {
+            const savedGroups = localStorage.getItem("MONO_GROUPS_DATABASE");
+            if (savedGroups) {
+                try {
+                    GROUPS_DATABASE = JSON.parse(savedGroups);
+                } catch(e) {
+                    GROUPS_DATABASE = DEFAULT_DECKS;
+                }
+            } else {
+                GROUPS_DATABASE = DEFAULT_DECKS;
+            }
+
+            // 载入当前最近选择的卡组
+            const lastDeckId = localStorage.getItem("MONO_ACTIVE_DECK_ID");
+            if (lastDeckId && GROUPS_DATABASE.some(g => g.id === lastDeckId)) {
+                currentGroupId = lastDeckId;
+            } else {
+                currentGroupId = GROUPS_DATABASE[0].id;
+            }
+
+            switchActiveDeck(currentGroupId, false);
+        }
+
+        function switchActiveDeck(deckId, doRender = true) {
+            currentGroupId = deckId;
+            localStorage.setItem("MONO_ACTIVE_DECK_ID", currentGroupId);
+            const foundDeck = GROUPS_DATABASE.find(g => g.id === currentGroupId);
+            VOCAB_DATABASE = foundDeck ? foundDeck.words : [];
+
+            const selectorBtn = document.getElementById("deck-selector-btn");
+            if (selectorBtn && foundDeck) {
+                selectorBtn.innerText = `词汇组: ${foundDeck.name} (${VOCAB_DATABASE.length}词) ▼`;
+            }
+
+            if (currentUser) {
+                loadUserMasteryData(currentUser, currentGroupId);
+                if (doRender) {
+                    loadProgress();
+                    renderCard();
+                }
+            }
+        }
+
+        // 获取账户名 + 卡组 ID 专属的已掌握数
+        function loadUserMasteryData(username, groupId) {
+            const key = `MONO_MASTERED_${username}_${groupId}`;
+            const savedCount = localStorage.getItem(key);
+            userMasteredCount = savedCount ? parseInt(savedCount, 10) : 0;
+            currentIndex = Math.min(userMasteredCount, Math.max(0, VOCAB_DATABASE.length - 1));
+            currentStage = 1;
+        }
+
+        function saveUserMasteryData(username, groupId, newMasteredCount) {
+            userMasteredCount = Math.max(userMasteredCount, newMasteredCount);
+            localStorage.setItem(`MONO_MASTERED_${username}_${groupId}`, userMasteredCount);
+        }
+
+        const loginInput = document.getElementById("username-input");
+        loginInput.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" && loginInput.value.trim() !== "") {
+                login(loginInput.value.trim().toUpperCase());
+            }
+        });
+
+        window.addEventListener("keydown", function(e) {
+            if (document.getElementById("cats-party-modal").style.display === "flex") {
+                if (e.key === "Enter" || e.code === "Space") { e.preventDefault(); skipPartyAndAdvance(); }
+                return;
+            }
+            if (document.getElementById("deck-modal").style.display === "flex") { if (e.key === "Escape") closeDeckModal(); return; }
+            if (document.getElementById("search-modal").style.display === "flex") { if (e.key === "Escape") closeSearchModal(); return; }
+            if (document.getElementById("import-modal").style.display === "flex") { if (e.key === "Escape") closeImportModal(); return; }
+            if (e.key === "Enter" && document.getElementById("cat-modal").style.display === "flex") { closeCat(); return; }
+            if (!document.getElementById("app-view").classList.contains("active")) return;
+
+            if (e.key === "ArrowLeft") { e.preventDefault(); stepBackward(); }
+            else if (e.key === "ArrowRight") { e.preventDefault(); stepForward(); }
+            else if (e.code === "Space") { e.preventDefault(); speakCurrentTargetAndSentence(); }
+        });
+
+        function login(name) {
+            initDatabase();
+            currentUser = name;
+            localStorage.setItem("MONO_CURRENT_USER", name);
+            loadUserMasteryData(currentUser, currentGroupId);
+            
+            document.getElementById("display-user").innerText = currentUser;
+            document.getElementById("login-view").classList.remove("active");
+            document.getElementById("app-view").classList.add("active");
+            
+            loadProgress();
+            renderCard();
+        }
+
+        function logout() {
+            localStorage.removeItem("MONO_CURRENT_USER");
+            document.getElementById("app-view").classList.remove("active");
+            document.getElementById("login-view").classList.add("active");
+            loginInput.value = "";
+            loginInput.focus();
+        }
+
+        function loadProgress() {
+            const total = VOCAB_DATABASE.length;
+            if (total === 0) {
+                document.getElementById("display-progress").innerText = `PROGRESS: [░░░░░░░░░░] 0%`;
+                return;
+            }
+            const percent = Math.round((userMasteredCount / total) * 100);
+            let bars = "";
+            const filled = Math.round((userMasteredCount / total) * 10);
+            for (let i = 0; i < 10; i++) { bars += (i < filled) ? "█" : "░"; }
+            document.getElementById("display-progress").innerText = `PROGRESS: [${bars}] ${percent}% (${userMasteredCount}/${total} 已掌握)`;
+        }
+
+        function setStage(stage) { currentStage = stage; renderCard(); }
+
+        function stepBackward() {
+            if (currentStage > 1) { currentStage--; }
+            else if (currentIndex > 0) { currentIndex--; currentStage = 1; }
+            renderCard();
+        }
+
+        function stepForward() {
+            if (currentStage < 3) { currentStage++; }
+            else { currentStage = 1; }
+            renderCard();
+        }
+
+        function renderCard() {
+            if (VOCAB_DATABASE.length === 0) return;
+            const data = VOCAB_DATABASE[currentIndex];
+            
+            const bannerEl = document.getElementById("remediation-banner");
+            if (isRemediationMode) bannerEl.classList.add("active");
+            else bannerEl.classList.remove("active");
+
+            document.getElementById("target-en-display").innerText = `(${data.target_word})`;
+            document.getElementById("target-zh-display").innerText = `(${data.target_meaning})`;
+            
+            for (let i = 1; i <= 3; i++) {
+                const stepEl = document.getElementById(`step-${i}`);
+                stepEl.className = "funnel-step";
+                if (i === currentStage) stepEl.classList.add("active");
+                if (i < currentStage) stepEl.classList.add("completed");
+            }
+
+            const anchorBox = document.getElementById("anchor-box");
+            const translationBox = document.getElementById("sentence-translation-box");
+
+            if (currentStage === 2) {
+                anchorBox.style.display = "none";
+                translationBox.style.display = "flex";
+            } else if (currentStage === 3) {
+                anchorBox.style.display = "none";
+                translationBox.style.display = "none";
+            } else {
+                anchorBox.style.display = "flex";
+                translationBox.style.display = "flex";
+            }
+
+            let rawZhSent = data.zh_sentence || "";
+            const meaning = data.target_meaning;
+            if (rawZhSent && meaning) {
+                const cleanMeanReg = new RegExp(`[\\(（]?${meaning}[\\)）]?`, "g");
+                rawZhSent = rawZhSent.replace(cleanMeanReg, `<strong class="bracket-highlight">(${meaning})</strong>`);
+            } else if (!rawZhSent) {
+                rawZhSent = `（请在后台导入完整第 4 列：中文对应整句翻译）`;
+            }
+            document.getElementById("full-zh-content").innerHTML = rawZhSent;
+
+            if (currentStage === 3) {
+                document.getElementById("context-panel").style.display = "none";
+                document.getElementById("stage3-panel").style.display = "flex";
+                document.getElementById("s3-target-word").innerText = `(${data.target_word})`;
+            } else {
+                document.getElementById("context-panel").style.display = "block";
+                document.getElementById("stage3-panel").style.display = "none";
+            }
+
+            const container = document.getElementById("matrix-container");
+            container.innerHTML = "";
+
+            data.tokens.forEach((token) => {
+                const col = document.createElement("div");
+                col.className = "slice-column";
+                
+                const enBlock = document.createElement("div");
+                enBlock.className = "word-block-en";
+                
+                const displayEnText = token.isTarget ? `(${token.en})` : token.en;
+                const displayZhText = token.isTarget ? `(${token.zh})` : (token.zh || " ");
+
+                enBlock.innerText = displayEnText;
+                if (token.isTarget) enBlock.classList.add("is-target");
+                
+                if (currentStage === 2 && token.isTarget) {
+                    enBlock.classList.add("masked");
+                    enBlock.innerText = "[ ██████ ]";
+                    enBlock.onclick = () => {
+                        enBlock.classList.remove("masked");
+                        enBlock.innerText = displayEnText;
+                        speakWord(token.en, enBlock);
+                    };
+                } else {
+                    enBlock.onclick = () => speakWord(token.en, enBlock);
+                }
+
+                const zhBlock = document.createElement("div");
+                zhBlock.className = "word-block-zh";
+                zhBlock.innerText = displayZhText;
+
+                col.appendChild(enBlock);
+                col.appendChild(zhBlock);
+                container.appendChild(col);
+            });
+
+            loadProgress();
+        }
+
+        function handleRecall(remembered) {
+            const data = VOCAB_DATABASE[currentIndex];
+            if (remembered) {
+                speakWord(data.target_word);
+                document.getElementById("cat-meaning-confirm").innerText = 
+                    `准确无误！(${data.target_word}) = (${data.target_meaning})`;
+                document.getElementById("cat-modal").style.display = "flex";
+            } else {
+                setStage(1);
+                speakWord(data.target_word);
+            }
+        }
+
+        function closeCat() {
+            document.getElementById("cat-modal").style.display = "none";
+            
+            if (isRemediationMode) {
+                isRemediationMode = false;
+                currentIndex = resumeIndexAfterRemediation;
+                start5WordSprint();
+                return;
+            }
+
+            if ((currentIndex + 1) % 5 === 0 && currentIndex > 0) {
+                start5WordSprint();
+                return;
+            }
+
+            if (currentIndex < VOCAB_DATABASE.length - 1) {
+                currentIndex++;
+            } else {
+                currentIndex = 0;
+            }
+            currentStage = 1;
+            renderCard();
+        }
+
+        // ================== 五词突围舱引擎 ==================
+        function start5WordSprint() {
+            document.getElementById("app-view").classList.remove("active");
+            document.getElementById("chunk-review-view").classList.add("active");
+
+            const startIdx = Math.max(0, currentIndex - 4);
+            const chunkWords = VOCAB_DATABASE.slice(startIdx, currentIndex + 1);
+
+            selectedEnItem = null;
+            matchedCount = 0;
+
+            const colEn = document.getElementById("col-en");
+            const colZh = document.getElementById("col-zh");
+            colEn.innerHTML = "";
+            colZh.innerHTML = "";
+
+            chunkWords.forEach(w => {
+                const btnEn = document.createElement("div");
+                btnEn.className = "match-btn";
+                btnEn.innerText = `(${w.target_word})`;
+                btnEn.dataset.id = w.id;
+                btnEn.onclick = () => {
+                    if (btnEn.classList.contains("locked")) return;
+                    document.querySelectorAll("#col-en .match-btn").forEach(b => b.classList.remove("selected"));
+                    btnEn.classList.add("selected");
+                    selectedEnItem = w;
+                    speakWord(w.target_word);
+                };
+                colEn.appendChild(btnEn);
+            });
+
+            const shuffledZh = [...chunkWords].sort(() => Math.random() - 0.5);
+            shuffledZh.forEach(w => {
+                const btnZh = document.createElement("div");
+                btnZh.className = "match-btn";
+                btnZh.innerText = `(${w.target_meaning})`;
+                btnZh.dataset.id = w.id;
+                btnZh.onclick = () => {
+                    if (btnZh.classList.contains("locked") || !selectedEnItem) return;
+                    
+                    if (w.id === selectedEnItem.id) {
+                        btnZh.classList.add("locked");
+                        const matchedEn = document.querySelector `#col-en .match-btn[data-id="${w.id}"]`;
+                        if (matchedEn) {
+                            matchedEn.classList.remove("selected");
+                            matchedEn.classList.add("locked");
+                        }
+                        selectedEnItem = null;
+                        matchedCount++;
+
+                        if (matchedCount === chunkWords.length) {
+                            setTimeout(() => {
+                                triggerCatsParty();
+                            }, 250);
+                        }
+                    } else {
+                        triggerErrorShockAndRemediate(selectedEnItem, btnZh);
+                    }
+                };
+                colZh.appendChild(btnZh);
+            });
+        }
+
+        function triggerErrorShockAndRemediate(wrongEnItem, wrongZhBtn) {
+            const headerEl = document.getElementById("chunk-header");
+            const reviewViewEl = document.getElementById("chunk-review-view");
+            
+            headerEl.classList.add("error-flash");
+            wrongZhBtn.classList.add("error-red");
+            reviewViewEl.classList.add("shake-effect");
+            speakWord(wrongEnItem.target_word);
+
+            setTimeout(() => {
+                headerEl.classList.remove("error-flash");
+                wrongZhBtn.classList.remove("error-red");
+                reviewViewEl.classList.remove("shake-effect");
+
+                isRemediationMode = true;
+                resumeIndexAfterRemediation = currentIndex;
+                
+                const targetIdx = VOCAB_DATABASE.findIndex(v => v.id === wrongEnItem.id);
+                if (targetIdx !== -1) currentIndex = targetIdx;
+                currentStage = 1;
+
+                document.getElementById("chunk-review-view").classList.remove("active");
+                document.getElementById("app-view").classList.add("active");
+                renderCard();
+            }, 850);
+        }
+
+        function triggerCatsParty() {
+            saveUserMasteryData(currentUser, currentGroupId, currentIndex + 1);
+            loadProgress();
+
+            document.getElementById("cats-party-modal").style.display = "flex";
+            if (partyTimer) clearTimeout(partyTimer);
+            partyTimer = setTimeout(() => {
+                skipPartyAndAdvance();
+            }, 2500);
+        }
+
+        function skipPartyAndAdvance() {
+            if (partyTimer) clearTimeout(partyTimer);
+            document.getElementById("cats-party-modal").style.display = "none";
+            
+            document.getElementById("chunk-review-view").classList.remove("active");
+            document.getElementById("app-view").classList.add("active");
+            
+            if (currentIndex < VOCAB_DATABASE.length - 1) {
+                currentIndex++;
+            } else {
+                currentIndex = 0;
+            }
+            currentStage = 1;
+            renderCard();
+        }
+
+        // ================== v13 词汇分组（卡组）切换与管理面板 ==================
+        function openDeckModal() {
+            document.getElementById("deck-modal").style.display = "flex";
+            renderDeckList();
+        }
+        function closeDeckModal() {
+            document.getElementById("deck-modal").style.display = "none";
+        }
+
+        function renderDeckList() {
+            const listContainer = document.getElementById("deck-list-container");
+            listContainer.innerHTML = "";
+
+            GROUPS_DATABASE.forEach(deck => {
+                const itemEl = document.createElement("div");
+                itemEl.className = "deck-item" + (deck.id === currentGroupId ? " active" : "");
+                
+                itemEl.innerHTML = `
+                    <span>[卡组] ${deck.name} (${deck.words.length}个词汇)</span>
+                    <div class="deck-actions">
+                        ${deck.id !== "deck_default_5" ? `<button class="deck-del-btn" onclick="deleteCustomDeck(event, '${deck.id}')">删除该组</button>` : ""}
+                    </div>
+                `;
+
+                itemEl.onclick = (e) => {
+                    if (e.target.classList.contains("deck-del-btn")) return;
+                    switchActiveDeck(deck.id);
+                    closeDeckModal();
+                };
+
+                listContainer.appendChild(itemEl);
+            });
+        }
+
+        function deleteCustomDeck(event, deckId) {
+            event.stopPropagation();
+            if (GROUPS_DATABASE.length <= 1) {
+                alert("至少需要保留一个默认词汇组！");
+                return;
+            }
+            if (!confirm("确定要删除该词汇组吗？当前账户在该词汇组的记录将被移除。")) return;
+
+            GROUPS_DATABASE = GROUPS_DATABASE.filter(g => g.id !== deckId);
+            localStorage.setItem("MONO_GROUPS_DATABASE", JSON.stringify(GROUPS_DATABASE));
+            
+            if (currentGroupId === deckId) {
+                switchActiveDeck(GROUPS_DATABASE[0].id);
+            } else {
+                renderDeckList();
+            }
+        }
+
+        // 课堂演示专用：一键重置当前账户在该卡组下的进度
+        function resetCurrentDeckProgress() {
+            if (!confirm(`确定要重置「${currentUser}」在当前词汇组的所有已掌握进度吗？该操作不可撤销。`)) return;
+            localStorage.removeItem(`MONO_MASTERED_${currentUser}_${currentGroupId}`);
+            loadUserMasteryData(currentUser, currentGroupId);
+            loadProgress();
+            renderCard();
+            closeDeckModal();
+        }
+
+        // ================== Excel 批量全译 -> 建立全新独立卡组 ==================
+        function openImportModal() {
+            document.getElementById("import-modal").style.display = "flex";
+            document.getElementById("group-name-input").value = "";
+            document.getElementById("import-textarea").value = "";
+            document.getElementById("group-name-input").focus();
+        }
+        function closeImportModal() { document.getElementById("import-modal").style.display = "none"; }
+
+        function processImportData() {
+            const groupName = document.getElementById("group-name-input").value.trim() || "自定义词汇组-" + (GROUPS_DATABASE.length + 1);
+            const rawText = document.getElementById("import-textarea").value.trim();
+            if (!rawText) {
+                alert("请先粘贴带有 4 列内容的 Excel 表格数据！");
+                return;
+            }
+
+            const rows = rawText.split(/\r?\n/);
+            const newWordsList = [];
+
+            rows.forEach((row, idx) => {
+                const cols = row.split(/\t/);
+                if (cols.length < 3) return;
+
+                const word = cols[0].trim().replace(/[()（）]/g, "");
+                const meaning = cols[1].trim().replace(/[()（）]/g, "");
+                const enSent = cols[2].trim();
+                const zhSent = (cols[3] || "").trim();
+
+                const enWords = enSent.split(/\s+/);
+                const tokens = [];
+
+                enWords.forEach((tokenEn) => {
+                    const isTargetToken = /[\(（].*?[\)）]/.test(tokenEn) || 
+                        tokenEn.toLowerCase().replace(/[^a-z]/g, "") === word.toLowerCase();
+                    const cleanEn = tokenEn.replace(/[\(（\)）]/g, "");
+                    tokens.push({ en: cleanEn, zh: isTargetToken ? meaning : "", isTarget: isTargetToken });
+                });
+
+                newWordsList.push({ id: idx + 1, target_word: word, target_meaning: meaning, zh_sentence: zhSent, tokens: tokens });
+            });
+
+            if (newWordsList.length === 0) {
+                alert("导入失败，格式错误。请确保粘贴了标准的 4 列表格内容！");
+                return;
+            }
+
+            // 新建并推入独立的词汇组卡组中，永远不覆盖其余卡组！
+            const newDeckId = "deck_" + Date.now();
+            const newDeck = {
+                id: newDeckId,
+                name: groupName,
+                words: newWordsList
+            };
+
+            GROUPS_DATABASE.push(newDeck);
+            localStorage.setItem("MONO_GROUPS_DATABASE", JSON.stringify(GROUPS_DATABASE));
+            
+            // 自动为你直接激活这个新导入的卡组
+            switchActiveDeck(newDeckId);
+            closeImportModal();
+            alert(`卡组「${groupName}」新建成功！已载入 ${newWordsList.length} 个单词条目。`);
+        }
+
+        // ================== 搜索弹窗 ==================
+        function openSearchModal() {
+            document.getElementById("search-modal").style.display = "flex";
+            const inputEl = document.getElementById("vocab-search-input");
+            inputEl.value = "";
+            renderSearchList("");
+            inputEl.focus();
+        }
+        function closeSearchModal() { document.getElementById("search-modal").style.display = "none"; }
+
+        document.getElementById("vocab-search-input").addEventListener("input", function(e) {
+            renderSearchList(e.target.value.trim().toLowerCase());
+        });
+
+        function renderSearchList(query) {
+            const listEl = document.getElementById("search-results-list");
+            listEl.innerHTML = "";
+            const filtered = VOCAB_DATABASE.filter(item => 
+                item.target_word.toLowerCase().includes(query) || item.target_meaning.includes(query)
+            );
+            if (filtered.length === 0) { listEl.innerHTML = `<div style="padding:20px;text-align:center;color:#888;">当前组内未匹配到相关词汇。</div>`; return; }
+
+            filtered.forEach((item) => {
+                const row = document.createElement("div");
+                row.className = "search-item";
+                row.innerHTML = `<span class="search-item-en">(${item.target_word})</span><span class="search-item-zh">(${item.target_meaning})</span>`;
+                row.onclick = () => {
+                    const realIndex = VOCAB_DATABASE.findIndex(v => v.id === item.id);
+                    if (realIndex !== -1) {
+                        currentIndex = realIndex;
+                        currentStage = 1;
+                        renderCard();
+                        closeSearchModal();
+                        speakWord(item.target_word);
+                    }
+                };
+                listEl.appendChild(row);
+            });
+        }
+
+        function speakCurrentTarget() { speakWord(VOCAB_DATABASE[currentIndex].target_word); }
+
+        function speakCurrentTargetAndSentence() {
+            const data = VOCAB_DATABASE[currentIndex];
+            const fullSentence = data.tokens.map(t => t.en).join(" ");
+            const utterance = new SpeechSynthesisUtterance(`${data.target_word}. ... ${fullSentence}`);
+            utterance.lang = "en-US";
+            utterance.rate = 0.9;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function speakWord(text, element) {
+            const cleanText = text.replace(/[^a-zA-Z]/g, "");
+            if (!cleanText) return;
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = "en-US";
+            utterance.rate = 0.9;
+            if (element) {
+                element.classList.add("speaking");
+                utterance.onend = () => element.classList.remove("speaking");
+            }
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        window.onload = () => {
+            const savedUser = localStorage.getItem("MONO_CURRENT_USER");
+            if (savedUser) login(savedUser);
+        };
+    </script>
+</body>
+</html>
